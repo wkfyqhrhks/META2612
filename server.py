@@ -305,7 +305,7 @@ async def socket(req):
     return ws
 
 async def game_loop(app):
-    old=now(); frame=0
+    old=now(); frame=0; previous={}
     while True:
         await asyncio.sleep(.075)
         n=now();dt=min(.14,n-old);old=n;frame+=1
@@ -325,14 +325,24 @@ async def game_loop(app):
                     if math.hypot(p["x"]-xy[0],p["y"]-xy[1])<.62:
                         del maze["gems"][gid];p["maze"]+=10;p["score"]=p["maze"]+p["quiz"]
         shared={"type":"state","players":[player_public(p) for p in r["players"].values()],"maze":maze_state(),"quiz":quiz_state(),"notice":r["notice"]}
-        # One shared state per tick, individualized vote confirmation only when needed.
+        # Encode at most once per answer variant, and skip unchanged snapshots.
+        # This avoids sending identical idle-state messages to every student.
+        payloads={}
+        for ws in list(previous):
+            if ws not in CLIENTS:previous.pop(ws,None)
         for ws,p in list(CLIENTS.items()):
             if ws.closed:continue
             try:
                 if ws._writer and ws._writer.transport and ws._writer.transport.get_write_buffer_size()>512000:
                     await ws.close(code=1013,message=b"Slow connection")
                     continue
-                await ws.send_json(shared|{"myAnswer":q["answers"].get(p["id"])})
+                voted=q["answers"].get(p["id"])
+                if voted not in payloads:
+                    payloads[voted]=json.dumps(shared|{"myAnswer":voted},ensure_ascii=False,separators=(",",":"))
+                payload=payloads[voted]
+                if previous.get(ws)==payload:continue
+                await ws.send_str(payload)
+                previous[ws]=payload
             except (ConnectionResetError,RuntimeError,AttributeError):pass
 async def loop_context(app):
     task=asyncio.create_task(game_loop(app));yield;task.cancel()
