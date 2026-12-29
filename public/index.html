@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>미래마루 · AI 콘텐츠 월드</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+</head><body>
+<header class="topbar">
+  <a class="brand" href="/"><span class="brand-mark"><i></i><i></i><i></i></span><span>미래마루<small>AI CONTENT WORLD</small></span></a>
+  <div class="head-actions"><span id="headStatus" class="status"><span class="dot"></span> 수업방 연결 확인 중</span><a id="teacherLink" class="quiet" href="/admin">강사 모드 ↗</a></div>
+</header>
+
+<main id="landing" class="landing">
+  <section class="intro">
+    <div class="overline">AI 콘텐츠 연구소</div>
+    <h1>우리 반이 만드는<br><em>새로운 세계.</em></h1>
+    <p class="lead">캐릭터를 선택하고 친구들과 만나세요. 나만의 작품이 전시되고, 새로운 모험이 시작되는 공간입니다.</p>
+    <form id="joinForm" class="join-card">
+      <div class="card-title"><div><h2>월드 입장</h2><p>선생님이 알려 준 입장 코드와 별명을 입력하세요.</p></div><div class="corner-icon">↗</div></div>
+      <div class="form-grid"><label>별명<input id="nickname" required maxlength="14" autocomplete="off" placeholder="예: 별빛 탐험가"></label><label>입장 코드<input id="roomCode" required maxlength="6" inputmode="numeric" pattern="[0-9]{6}" autocomplete="off" placeholder="000000"></label></div>
+      <label>캐릭터 색상</label><div class="avatar-row" id="avatarColors"></div>
+      <div class="uploadrow"><label for="avatarFile" class="subbutton">＋ 나만의 캐릭터 이미지</label><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><span id="avatarFilename">선택 사항</span><button type="button" id="clearAvatar" class="smalltext" hidden>제거</button></div>
+      <p class="form-note">실명, 얼굴 사진 대신 별명과 창작 캐릭터를 사용해 주세요.</p>
+      <button type="submit" class="primary" id="joinButton">월드 입장하기 <span>→</span></button>
+      <p id="joinError" class="error" role="alert"></p>
+    </form>
+  </section>
+  <section class="hero-world">
+    <div class="hero-top"><span class="pill"><span class="dot"></span> 월드 미리보기</span></div>
+    <canvas id="heroCanvas" aria-label="블록 스타일 가상 광장 미리보기"></canvas>
+    <div class="hero-label"><span class="hero-star">✧</span><div><strong>중앙광장</strong><small>친구들과 함께 모험을 시작해요.</small></div></div>
+    <div class="portal-summary">
+      <div><span class="portal-icon gallery">▦</span><span><b>창작 전시관</b><small>작품 감상</small></span></div>
+      <div><span class="portal-icon maze">◆</span><span><b>보물 미로</b><small>크리스탈 수집</small></span></div>
+      <div><span class="portal-icon quiz">⚡</span><span><b>퀴즈 아레나</b><small>실시간 도전</small></span></div>
+    </div>
+  </section>
+</main>
+
+<main id="world" class="world" hidden>
+  <div class="world-head">
+    <div><div class="overline" id="roomLabel">수업방</div><h1 id="zoneTitle">중앙광장</h1><p id="zoneDesc">친구들과 만나고 포털을 선택하세요.</p></div>
+    <div class="zone-head-actions"><span class="score-chip"><span>✧ 나의 점수</span><strong id="myScore">0</strong></span><button class="subbutton" id="leave">나가기</button></div>
+  </div>
+  <nav class="zone-nav" id="zoneNav">
+    <button class="active" data-zone="plaza">⌂ 중앙광장</button><button data-zone="gallery">▦ 전시관 <span id="galleryCount"></span></button><button data-zone="maze">◆ 보물 미로</button><button data-zone="quiz">⚡ 퀴즈 아레나</button>
+  </nav>
+  <div class="game-layout">
+    <section class="world-panel">
+      <div class="game-toolbar"><div><span class="dot"></span> <span id="livePlayers">0명 접속</span></div><span id="zoneTag">PLAZA</span><button id="expandMap" class="iconbutton" aria-label="화면 확대">⛶</button></div>
+      <div class="canvas-wrap"><canvas id="worldCanvas" tabindex="0" aria-label="방향키 또는 WASD로 캐릭터 이동"></canvas><div class="canvas-tip" id="canvasTip">방향키 / WASD 이동 · E 상호작용</div><div class="toast" id="worldToast" hidden></div>
+      <div class="touch-controls" id="touchControls"><button data-move="up" aria-label="위로">↑</button><div><button data-move="left" aria-label="왼쪽">←</button><button data-move="down" aria-label="아래로">↓</button><button data-move="right" aria-label="오른쪽">→</button></div><button data-interact="true" aria-label="상호작용">E</button></div></div>
+      <div class="game-footer"><span>나의 캐릭터 <span id="myName"></span></span><div id="emotes"><button data-emote="👋" title="인사">👋</button><button data-emote="👍" title="좋아요">👍</button><button data-emote="✨" title="반짝">✨</button><button data-emote="🎉" title="축하">🎉</button></div></div>
+    </section>
+    <aside class="side">
+      <section id="zonePanel" class="panel zone-panel"></section>
+      <section class="panel rank-panel"><div class="panel-heading"><h3>탐험가 순위</h3><span class="micro">실시간</span></div><div id="ranking"></div><p class="tiny">보물 + 퀴즈 점수</p></section>
+    </aside>
+  </div>
+</main>
+
+<main id="admin" class="admin" hidden>
+  <div id="adminLogin" class="admin-login"><div class="overline">TEACHER ACCESS</div><h1>강사 모드</h1><p>수업방을 열고 학생들의 활동을 관리하세요.</p><form id="adminLoginForm" class="panel"><label>강사 암호<input type="password" id="password" required autocomplete="current-password" placeholder="서버에서 설정한 강사 암호"></label><button class="primary">관리 화면 열기 →</button><p id="loginError" class="error"></p></form></div>
+  <div id="dashboard" hidden>
+    <div class="admin-head"><div><div class="overline">TEACHER STUDIO</div><h1>수업방 관리</h1><p>학생들이 같은 월드에서 안전하게 체험할 수 있도록 운영합니다.</p></div><button id="logout" class="subbutton">로그아웃</button></div>
+    <div class="admin-grid">
+      <section class="panel room-admin"><div class="panel-heading"><h2>입장 안내</h2><span id="roomOpen" class="pill">열림</span></div>
+        <div class="join-info"><div><label>수업방 이름</label><div id="adminRoomTitle" class="room-title">AI 콘텐츠 월드</div><label>입장 코드</label><div id="roomBigCode" class="room-code">------</div><div id="joinUrl" class="copy-url"></div><button class="subbutton" id="copyLink">입장 링크 복사</button><p id="copyFeedback" class="tiny"></p></div><div class="qr-box"><img id="qrImage" alt="학생용 입장 QR 코드"><span>QR을 스캔해 접속</span></div></div>
+        <div class="button-row"><button class="subbutton" data-action="toggle" id="toggleRoom">입장 닫기</button><button class="subbutton" data-action="plaza">모두 광장으로</button><button class="subbutton danger" id="newRoom">새 수업방</button></div>
+        <form id="noticeForm" class="notice-form"><input id="notice" maxlength="100" placeholder="학생 화면에 보낼 공지"><button class="subbutton">공지 전송</button><button type="button" class="iconbutton" data-action="clear_notice">×</button></form>
+      </section>
+      <section class="panel"><div class="panel-heading"><h2>게임 진행</h2><span class="micro">LIVE</span></div>
+        <div class="game-admin"><span class="portal-icon maze">◆</span><div><h3>보물 미로</h3><p id="mazeAdminState">대기 중</p></div><div class="button-row"><button class="primary compact" data-action="maze">시작 / 재시작</button><button class="subbutton" data-action="maze_stop">종료</button></div></div>
+        <div class="game-admin"><span class="portal-icon quiz">⚡</span><div><h3>퀴즈 아레나</h3><p id="quizAdminState">대기 중</p></div><div class="button-row"><button class="primary compact" data-action="quiz">시작</button><button class="subbutton" data-action="quiz_next">다음</button><button class="subbutton" data-action="quiz_stop">종료</button></div></div>
+        <div id="adminQuizDetail" class="muted-box">8문제 · 22초 선택 · 자동 진행</div>
+      </section>
+      <section class="panel exhibits-admin"><div class="panel-heading"><h2>전시 작품 등록</h2><span id="exhibitTotal" class="micro">0개</span></div><form id="exhibitForm">
+        <div class="form-grid"><label>작품 제목<input id="exhibitTitle" required maxlength="60" placeholder="예: 나만의 취향 연구소"></label><label>웹 서비스 주소 (선택)<input id="exhibitLink" maxlength="500" placeholder="https://..."></label></div>
+        <label>작품 설명<textarea id="exhibitDesc" maxlength="300" placeholder="어떤 기능이 재미있나요?" rows="2"></textarea></label>
+        <div class="form-grid"><label>대표 이미지 (선택)<input type="file" id="exhibitImage" accept="image/png,image/jpeg,image/webp"></label><label>단일 HTML (선택 · 최대 1.5MB)<input type="file" id="exhibitHtml" accept=".html,.htm,text/html"></label></div>
+        <p class="form-note">HTML은 외부 통신, 카메라 등 권한 없이 분리된 화면에서 실행됩니다. 자기 포함형 HTML이 적합합니다.</p>
+        <button class="primary compact">＋ 작품 등록</button><span id="exhibitError" class="error"></span>
+      </form><div class="button-row backup-row"><button id="backup" class="subbutton">전시 작품 백업</button><label class="subbutton" for="restoreFile">백업 불러오기</label><input id="restoreFile" type="file" accept=".json,application/json" hidden></div>
+      <div id="adminExhibits" class="admin-exhibits"></div></section>
+      <section class="panel roster-panel"><div class="panel-heading"><h2>접속 학생</h2><span id="rosterCount" class="pill">0 / 40명</span></div><div id="roster"></div></section>
+    </div>
+    <div id="adminToast" class="toast admin-toast" hidden></div>
+  </div>
+</main>
+<dialog id="galleryDialog" class="modal"><div class="modal-head"><div><div class="overline">CLASS EXHIBITION</div><h2 id="modalTitle">작품 전시관</h2></div><button id="modalClose" class="iconbutton" aria-label="닫기">×</button></div><div id="modalBody"></div></dialog>
+</body></html>
